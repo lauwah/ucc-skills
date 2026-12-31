@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17233c">
+  <meta name="description" content="滙基書院 United Christian College 原創貓咪校園集章遊戲，穿越三層地圖、集齊六枚印章。">
+  <title>滙貓探險：集章大挑戰 | 滙基書院 United Christian College</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./logic.js" defer></script>
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="game-header">
+      <div>
+        <p class="eyebrow">滙基書院 United Christian College</p>
+        <h1>滙貓探險：集章大挑戰</h1>
+      </div>
+      <div class="header-actions">
+        <button id="sound-button" class="secondary-button" type="button" aria-pressed="true">聲音：開</button>
+        <button id="pause-button" class="secondary-button" type="button">暫停</button>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="遊戲狀態">
+      <div class="hud-item">
+        <span>樓層</span>
+        <strong id="floor-label">地下大堂</strong>
+      </div>
+      <div class="hud-item">
+        <span>印章</span>
+        <strong id="stamp-label">0 / 6</strong>
+      </div>
+      <div class="hud-item">
+        <span>魚餅</span>
+        <strong id="fish-label">0 / 9</strong>
+      </div>
+      <div class="hud-item">
+        <span>時間</span>
+        <strong id="time-label">00:00</strong>
+      </div>
+      <div class="hud-item">
+        <span>分數</span>
+        <strong id="score-label">3000</strong>
+      </div>
+    </section>
+
+    <div id="stamp-track" class="stamp-track" aria-label="印章進度"></div>
+    <p id="objective" class="objective">按「開始探險」出發！</p>
+
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" width="960" height="560" aria-label="滙貓探險遊戲畫面"></canvas>
+
+      <div id="start-overlay" class="overlay">
+        <div class="panel start-panel">
+          <p class="panel-kicker">UCC 貓咪校園小隊</p>
+          <h2>跟著貓咪，集齊六枚印章！</h2>
+          <p>穿過地下大堂、1 樓和 2 樓，找到發光的印章攤位。沿路尋找隱藏魚餅，挑戰更高分數。</p>
+          <ul class="control-list">
+            <li>電腦：WASD／方向鍵移動，E 或 Space 互動</li>
+            <li>手機：左側搖桿移動，右側按鈕互動</li>
+            <li>靠近樓梯切換樓層，集齊兩枚印章解鎖新樓層</li>
+          </ul>
+          <button id="start-button" class="primary-button" type="button">開始探險</button>
+          <p class="best-score">最高分：<span id="start-best">0</span></p>
+        </div>
+      </div>
+
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="panel">
+          <p class="panel-kicker">休息一下</p>
+          <h2>遊戲暫停</h2>
+          <p>貓咪已經準備好再出發。</p>
+          <div class="button-row">
+            <button id="resume-button" class="primary-button" type="button">繼續探險</button>
+            <button id="restart-button" class="secondary-button" type="button">重新開始</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="floor-overlay" class="overlay hidden">
+        <div class="panel">
+          <p class="panel-kicker">樓梯</p>
+          <h2>選擇樓層</h2>
+          <p>集齊印章後可解鎖更多樓層。</p>
+          <div id="floor-options" class="floor-options"></div>
+          <button id="floor-cancel" class="secondary-button" type="button">取消</button>
+        </div>
+      </div>
+
+      <div id="win-overlay" class="overlay hidden">
+        <div class="panel win-panel">
+          <p class="panel-kicker">挑戰完成</p>
+          <h2>六枚印章全收集！</h2>
+          <p>滙貓探險小隊為你打 call！</p>
+          <div class="result-grid">
+            <div><span>最終分數</span><strong id="final-score">0</strong></div>
+            <div><span>完成時間</span><strong id="final-time">00:00</strong></div>
+            <div><span>魚餅</span><strong id="final-fish">0 / 9</strong></div>
+            <div><span>最高分</span><strong id="final-best">0</strong></div>
+          </div>
+          <button id="replay-button" class="primary-button" type="button">再玩一次</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="touch-controls" class="touch-controls" aria-label="觸控操作">
+      <div id="joystick" class="joystick" aria-label="虛擬搖桿">
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+      <button id="action-button" class="action-button" type="button">互動</button>
+    </div>
+
+    <section class="help-panel">
+      <h2>玩法小貼士</h2>
+      <div class="help-grid">
+        <div>
+          <h3>電腦</h3>
+          <p>WASD／方向鍵移動<br>E 或 Space 互動<br>Esc 暫停 · M 靜音</p>
+        </div>
+        <div>
+          <h3>手機</h3>
+          <p>左側搖桿移動<br>右側「互動」按鈕<br>靠近樓梯可切換樓層</p>
+        </div>
+        <div>
+          <h3>攻略</h3>
+          <p>依序集章解鎖新樓層<br>走過魚餅賺取額外分數<br>越快完成時間獎勵越高</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>原創瀏覽器遊戲 · 無需安裝 · 滙基書院 United Christian College</footer>
+  </main>
+</body>
+</html>
